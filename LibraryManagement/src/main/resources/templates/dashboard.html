@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Library Management Dashboard</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background-color: #f5f7fa;
+            }
+
+            header {
+                background: #4a91a7;
+                color: white;
+                padding: 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            .logout-btn {
+                background: rgba(255, 255, 255, 0.2);
+                color: white;
+                border: 1px solid white;
+                padding: 8px 15px;
+                border-radius: 5px;
+                cursor: pointer;
+                transition: background 0.3s;
+            }
+
+            .logout-btn:hover {
+                background: rgba(255, 255, 255, 0.3);
+            }
+
+            .container {
+                max-width: 1200px;
+                margin: 30px auto;
+                padding: 0 20px;
+            }
+
+            .welcome-section {
+                background: white;
+                padding: 30px;
+                border-radius: 10px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                margin-bottom: 30px;
+            }
+
+            .welcome-section h2 {
+                color: #333;
+                margin-bottom: 10px;
+            }
+
+            .welcome-section p {
+                color: #666;
+                font-size: 16px;
+            }
+
+            .tabs {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 20px;
+                border-bottom: 2px solid #eee;
+            }
+
+            .tab-btn {
+                padding: 12px 20px;
+                background: none;
+                border: none;
+                cursor: pointer;
+                font-size: 16px;
+                color: #999;
+                border-bottom: 3px solid transparent;
+                transition: all 0.3s;
+            }
+
+            .tab-btn.active {
+                color: #667eea;
+                border-bottom-color: #667eea;
+            }
+
+            .tab-content {
+                background: white;
+                padding: 30px;
+                border-radius: 10px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                display: none;
+            }
+
+            .tab-content.active {
+                display: block;
+            }
+
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+            .form-group label {
+                display: block;
+                margin-top: 20px;
+                margin-bottom: 8px;
+                color: #555;
+                font-weight: 500;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                width: 100%;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                font-size: 14px;
+            }
+
+            .form-group textarea {
+                resize: vertical;
+                min-height: 100px;
+            }
+
+            .submit-btn {
+                background: #4a91a7;
+                color: white;
+                padding: 12px 30px;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: transform 0.2s;
+            }
+
+            .submit-btn:hover {
+                transform: translateY(-2px);
+            }
+
+            .books-list {
+                margin-top: 20px;
+            }
+
+            .book-card {
+                background: #f9f9f9;
+                padding: 15px;
+                margin-bottom: 15px;
+                border-radius: 5px;
+                border-left: 4px solid #667eea;
+            }
+
+            .book-card h4 {
+                color: #333;
+                margin-bottom: 5px;
+            }
+
+            .book-card p {
+                color: #666;
+                font-size: 14px;
+                margin: 5px 0;
+            }
+
+            .success-message {
+                background: #d4edda;
+                color: #155724;
+                padding: 15px;
+                border-radius: 5px;
+                margin-bottom: 20px;
+                display: none;
+            }
+        </style>
+    </head>
+    <body>
+
+
+        <div class="container">
+            <div class="welcome-section">
+                <h2>Welcome, <span id="username"></span>!</h2>
+                <p>Manage your library books efficiently with our system.</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('add-book')">
+                    Add Book
+                </button>
+                <button class="tab-btn" onclick="switchTab('search-book')">
+                    Search Books
+                </button>
+                <button class="tab-btn" onclick="switchTab('all-books')">
+                    View All Books
+                </button>
+            </div>
+
+            <!-- Add Book Tab -->
+            <div id="add-book" class="tab-content active">
+                <h3>Add New Book</h3>
+                <div class="success-message" id="addSuccess"></div>
+                <form id="addBookForm">
+                    <div class="form-group">
+                        <label for="bookType">Book Type</label>
+                        <select
+                            id="bookType"
+                            name="bookType"
+                            required
+                            onchange="updateFields()"
+                        >
+                            <option value="paper">Paper Book</option>
+                            <option value="ebook">E-Book</option>
+                            <option value="audio">Audio Book</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="title">Title</label>
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            placeholder="Book title"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="author">Author</label>
+                        <input
+                            type="text"
+                            id="author"
+                            name="author"
+                            placeholder="Author name"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="genre">Genre</label>
+                        <input
+                            type="text"
+                            id="genre"
+                            name="genre"
+                            placeholder="Genre"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="extra"
+                            ><span id="extraLabel">Pages</span></label
+                        >
+                        <input
+                            type="number"
+                            id="extra"
+                            name="extra"
+                            placeholder="Enter value"
+                            required
+                        />
+                    </div>
+
+                    <button type="submit" class="submit-btn">Add Book</button>
+                </form>
+            </div>
+
+            <!-- Search Books Tab -->
+            <div id="search-book" class="tab-content">
+                <h3>Search Books</h3>
+                <div class="form-group">
+                    <label for="searchStrategy">Search By</label>
+                    <select id="searchStrategy" name="searchStrategy">
+                        <option value="title">Title</option>
+                        <option value="author">Author</option>
+                        <option value="genre">Genre</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="searchQuery">Search Query</label>
+                    <input
+                        type="text"
+                        id="searchQuery"
+                        placeholder="Enter search term"
+                        required
+                    />
+                </div>
+
+                <button class="submit-btn" onclick="searchBooks()">
+                    Search
+                </button>
+
+                <div class="books-list" id="searchResults"></div>
+            </div>
+
+            <!-- View All Books Tab -->
+            <div id="all-books" class="tab-content">
+                <h3>All Books in Library</h3>
+                <button
+                    class="submit-btn"
+                    onclick="loadAllBooks()"
+                    style="margin-bottom: 20px; margin-top: 20px"
+                >
+                    Load Books
+                </button>
+                <div class="books-list" id="allBooks"></div>
+            </div>
+        </div>
+
+        <script>
+            // Initialize
+            document.addEventListener('DOMContentLoaded', function () {
+                const username = localStorage.getItem('username') || 'User';
+                document.getElementById('username').textContent = username;
+            });
+
+            function switchTab(tabName) {
+                // Hide all tabs
+                document.querySelectorAll('.tab-content').forEach((tab) => {
+                    tab.classList.remove('active');
+                });
+
+                // Deactivate all buttons
+                document.querySelectorAll('.tab-btn').forEach((btn) => {
+                    btn.classList.remove('active');
+                });
+
+                // Show selected tab
+                document.getElementById(tabName).classList.add('active');
+                event.target.classList.add('active');
+            }
+
+            function updateFields() {
+                const type = document.getElementById('bookType').value;
+                const labels = {
+                    paper: 'Pages',
+                    ebook: 'File Size (MB)',
+                    audio: 'Duration (minutes)',
+                };
+                document.getElementById('extraLabel').textContent =
+                    labels[type];
+            }
+
+            document
+                .getElementById('addBookForm')
+                .addEventListener('submit', function (e) {
+                    e.preventDefault();
+
+                    const type = document.getElementById('bookType').value;
+                    const title = document.getElementById('title').value;
+                    const author = document.getElementById('author').value;
+                    const genre = document.getElementById('genre').value;
+                    const extra = document.getElementById('extra').value;
+
+                    const fieldNames = {
+                        paper: 'pages',
+                        ebook: 'fileSize',
+                        audio: 'duration',
+                    };
+
+                    const payload = {
+                        type: type,
+                        title: title,
+                        author: author,
+                        genre: genre,
+                        [fieldNames[type]]: parseInt(extra),
+                    };
+
+                    fetch('/api/library/books', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload),
+                    })
+                        .then((response) => response.json())
+                        .then((data) => {
+                            const successDiv =
+                                document.getElementById('addSuccess');
+                            successDiv.textContent = 'Book added successfully!';
+                            successDiv.style.display = 'block';
+                            document.getElementById('addBookForm').reset();
+                            setTimeout(() => {
+                                successDiv.style.display = 'none';
+                            }, 3000);
+                        })
+                        .catch((error) => console.error('Error:', error));
+                });
+
+            function searchBooks() {
+                const strategy =
+                    document.getElementById('searchStrategy').value;
+                const query = document.getElementById('searchQuery').value;
+
+                fetch(
+                    `/api/library/books/search?strategy=${strategy}&query=${query}`,
+                )
+                    .then((response) => response.json())
+                    .then((books) => {
+                        const resultsDiv =
+                            document.getElementById('searchResults');
+                        if (books.length === 0) {
+                            resultsDiv.innerHTML = '<p>No books found</p>';
+                        } else {
+                            resultsDiv.innerHTML = books
+                                .map(
+                                    (book) => `
+                            <div class="book-card">
+                                <h4>${book.title}</h4>
+                                <p><strong>Author:</strong> ${book.author}</p>
+                                <p><strong>Genre:</strong> ${book.genre}</p>
+                                <p><strong>Type:</strong> ${book.type}</p>
+                                <p><strong>Available:</strong> ${book.available ? 'Yes' : 'No'}</p>
+                            </div>
+                        `,
+                                )
+                                .join('');
+                        }
+                    })
+                    .catch((error) => console.error('Error:', error));
+            }
+
+            function loadAllBooks() {
+                fetch('/api/library/books')
+                    .then((response) => response.json())
+                    .then((books) => {
+                        const booksDiv = document.getElementById('allBooks');
+                        if (books.length === 0) {
+                            booksDiv.innerHTML = '<p>No books in library</p>';
+                        } else {
+                            booksDiv.innerHTML = books
+                                .map(
+                                    (book) => `
+                            <div class="book-card">
+                                <h4>${book.title}</h4>
+                                <p><strong>Author:</strong> ${book.author}</p>
+                                <p><strong>Genre:</strong> ${book.genre}</p>
+                                <p><strong>Type:</strong> ${book.type}</p>
+                                <p><strong>Available:</strong> ${book.available ? 'Yes' : 'No'}</p>
+                            </div>
+                        `,
+                                )
+                                .join('');
+                        }
+                    })
+                    .catch((error) => console.error('Error:', error));
+            }
+
+            function logout() {
+                localStorage.removeItem('username');
+                window.location.href = '/login';
+            }
+        </script>
+    </body>
+</html>
